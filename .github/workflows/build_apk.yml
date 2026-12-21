@@ -53,7 +53,9 @@ jobs:
           gradle-version: '8.10.2'
 
       - name: Build Release APK (arm64-v8a + armeabi-v7a)
-        run: gradle assembleRelease --no-daemon --stacktrace
+        env:
+          GRADLE_OPTS: "-Xmx4096m -Dfile.encoding=UTF-8"
+        run: gradle assembleRelease --no-daemon -Dorg.gradle.jvmargs="-Xmx4096m -Dfile.encoding=UTF-8"
 
       - name: Align, Sign (v1 + v2 + v3) & Verify
         run: |
