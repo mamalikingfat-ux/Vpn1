@@ -1,4 +1,4 @@
-name: Build Hamzad AI v4.0 Native APK (Release + Signed)
+name: Build Hamzad AI v5.0 Native APK (Release + Signed)
 
 on:
   push:
@@ -12,19 +12,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip HamzadAI v4 project
+      - name: Unzip Latest HamzadAI project
         run: |
-          ZIP_FILE=$(ls -t HamzadAI_v4.0_Native_GitHubReady*.zip HamzadAI*.zip *.zip 2>/dev/null | head -n 1)
+          ZIP_FILE=$(ls -t HamzadAI_v5*.zip HamzadAI*.zip *.zip 2>/dev/null | head -n 1)
           echo "Using zip: $ZIP_FILE"
           test -n "$ZIP_FILE"
           mkdir -p _unpack
           unzip -oq "$ZIP_FILE" -d _unpack
-          if [ -d "_unpack/HamzadAI_v4" ]; then
-            cp -rf _unpack/HamzadAI_v4/. .
-          else
-            cp -rf _unpack/. .
-          fi
-          rm -rf _unpack .github/workflows/build_apk.yml.bak
+          ROOT_DIR=$(dirname "$(find _unpack -name "settings.gradle.kts" | head -n 1)")
+          echo "Project root: $ROOT_DIR"
+          test -d "$ROOT_DIR"
+          cp -rf "$ROOT_DIR"/. .
+          rm -rf _unpack
           ls -la
 
       - name: Set up JDK 17
@@ -70,15 +69,14 @@ jobs:
             --v1-signing-enabled true \
             --v2-signing-enabled true \
             --v3-signing-enabled true \
-            --out HamzadAI_v4.0_Native_Signed.apk \
+            --out HamzadAI_v5.0_Native_Signed.apk \
             HamzadAI_aligned.apk
-          "$BUILD_TOOLS/apksigner" verify --verbose HamzadAI_v4.0_Native_Signed.apk
-          echo "--- Native libs inside APK ---"
-          unzip -l HamzadAI_v4.0_Native_Signed.apk | grep "lib/"
+          "$BUILD_TOOLS/apksigner" verify --verbose HamzadAI_v5.0_Native_Signed.apk
+          unzip -l HamzadAI_v5.0_Native_Signed.apk | grep "lib/"
 
       - name: Upload Signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: HamzadAI_v4.0_Native_Signed
-          path: HamzadAI_v4.0_Native_Signed.apk
+          name: HamzadAI_v5.0_Native_Signed
+          path: HamzadAI_v5.0_Native_Signed.apk
           
